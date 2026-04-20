@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { mockAiChat } from "../src/api/mockApi";
+import { api } from "../src/api/client";
 
 type Msg = { id: string; role: "user" | "ai"; text: string };
 
@@ -48,7 +48,7 @@ export default function AiChatScreen() {
     setInput("");
     setSending(true);
     try {
-      const reply = await mockAiChat(text, activeMeds);
+      const reply = await api.aiChat(text, activeMeds);
       setMessages((m) => [...m, { id: `a-${Date.now()}`, role: "ai", text: reply }]);
     } catch {
       setMessages((m) => [

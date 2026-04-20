@@ -12,11 +12,7 @@ import {
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import {
-  mockGetPrescriptionByCode,
-  mockProcessSale,
-  Prescription,
-} from "../src/api/mockApi";
+import { api, Prescription } from "../src/api/client";
 
 export default function PharmacyScreen() {
   const [code, setCode] = useState("");
@@ -38,7 +34,7 @@ export default function PharmacyScreen() {
     setRx(null);
     setCompleted(null);
     try {
-      const data = await mockGetPrescriptionByCode(code);
+      const data = await api.getPrescriptionByCode(code);
       setRx(data);
     } catch (e: any) {
       setError(e?.message ?? "Bilinmeyen hata");
@@ -60,7 +56,7 @@ export default function PharmacyScreen() {
           onPress: async () => {
             setProcessing(true);
             try {
-              const res = await mockProcessSale(rx.code);
+              const res = await api.processSale(rx.code);
               setCompleted({ total: res.total, receipt: res.receipt });
               setRx(null);
             } catch (e: any) {

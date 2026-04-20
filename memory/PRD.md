@@ -1,33 +1,47 @@
 # E-Reçete Mobile App - PRD
 
 ## Overview
-React Native (Expo) mobile frontend for an existing Node.js + MySQL E-Prescription and Pharmacy Management backend. Uses Expo Router (file-based routing) + StyleSheet (native design), React Context for auth state.
+React Native (Expo) mobile frontend for an E-Prescription and Pharmacy Management System. Designed to pair with an existing Node.js + MySQL backend (endpoints: `/api/login`, `/api/prescriptions`, `/api/payments`, `/api/ai/chat`). All 3 phases (MVP → Auth + Doctor flow → Integration layer) are delivered.
 
 ## Tech Stack
-- Frontend: Expo SDK 54, Expo Router, React Native 0.81, TypeScript, StyleSheet
-- Backend (external, not in this repo): Node.js + Express + MySQL — assumed endpoints `/api/login`, `/api/prescriptions`, `/api/payments`, `/api/ai/chat`
-- State: React Context (AuthContext)
-- Phase 1 uses a mock API layer (`src/api/mockApi.ts`) — real backend URL will be wired in Phase 2/3
+- Expo SDK 54, Expo Router (file-based routing), React Native 0.81, TypeScript
+- Styling: StyleSheet (native), teal (#0ea5a4) medical palette
+- State: React Context (`AuthContext` holds user, patient, lastRx)
+- API: Unified `api` client (`src/api/client.ts`) — auto-detects `EXPO_PUBLIC_NODE_API_URL`; falls back to in-memory mock
 
-## Phase 1 - Delivered
-- Role-based role selection entry screen (Doctor / Patient / Pharmacist) with mock login
-- Stack navigation setup via Expo Router (`app/_layout.tsx`)
-- **Pharmacy Sale Screen** (`app/pharmacy.tsx`): code entry → fetch prescription → drug list with line totals → confirmation dialog → mock `/api/payments` call → success receipt
-- **AI Health Assistant Chat** (`app/ai-chat.tsx`): chat UI with context bar showing active meds, mock `/api/ai/chat` returning medication-context-aware replies, keyboard handling
-- **Patient Home** (`app/patient.tsx`): list of active/passive prescriptions, entry point to AI chat with active meds passed as context
-- **Doctor Screen** (`app/doctor.tsx`): placeholder, Phase 2
-- Demo seed data: 2 prescriptions for patient TC `33333333333` (`RX-2026-001` active, `RX-2026-002` passed)
+## Phase 1 - Delivered (MVP shell)
+- Role selection + mock login, Stack navigation via `_layout.tsx`
+- Pharmacy Sale Screen: RX code → drug list → confirm → mock ACID sale
+- AI Health Assistant Chat: context-aware (active meds injected)
+- Patient Home: active/passive prescriptions + entry to AI chat
 
-## Phase 2 - Planned
-- Real authentication (JWT) + login form + role from backend
-- Doctor: Inquire patient by TC → Create E-Prescription form → Generate code screen
+## Phase 2 - Delivered (Auth + Doctor flow)
+- Real login form (`app/index.tsx`): email + password + validation + error UI + quick-fill demo chips
+- Doctor Home (`app/doctor.tsx`): TC inquiry → patient card (name, TC, age, gender, allergies) → "Create RX" CTA
+- Create Prescription (`app/doctor-create.tsx`): dynamic drug rows with autocomplete from `DRUG_CATALOG`, dosage, qty, unit price, add/remove
+- Generated Code (`app/doctor-generated.tsx`): success confirmation, large RX code, fake visual QR, Share API integration, order summary, total
 
-## Phase 3 - Planned
-- Swap mock API with real Node backend URL (axios client)
-- Real AI chat via `/api/ai/chat` (Gemini on backend)
-- Offline handling, error states, toasts
+## Phase 3 - Delivered (Integration layer)
+- `src/api/client.ts`: single `api` object exporting `login`, `inquirePatientByTC`, `createPrescription`, `getPrescriptionByCode`, `getPatientPrescriptions`, `processSale`, `aiChat`
+- When `EXPO_PUBLIC_NODE_API_URL` env var is set, uses real `fetch` with JWT Authorization header; otherwise silently falls back to mock
+- Switch from mock to real backend = set one env var, zero code changes
+- AI chat still MOCKED by user choice — backend `/api/ai/chat` will be called automatically when env var is set
 
-## Key Design Decisions
-- Teal (#0ea5a4) primary color, medical/healthcare theme, clean cards with soft shadows
-- File-based routing with Expo Router instead of App.js + React Navigation
-- Mock API isolated in one file so swap to real backend is a single import change
+## Test Credentials (Mock)
+| Email | Password | Role |
+|---|---|---|
+| doctor@demo.com | 1234 | Doctor (Dr. Ayşe Yılmaz) |
+| patient@demo.com | 1234 | Patient (Ali Kaya, TC 33333333333) |
+| pharma@demo.com | 1234 | Pharmacist (Ecz. Mehmet Demir) |
+
+Demo patient TCs for doctor inquiry: `33333333333`, `44444444444`, `55555555555`
+Demo RX code for pharmacy: `RX-2026-001`
+
+## Smart Business Enhancement
+- Drug name autocomplete from `DRUG_CATALOG` speeds up prescription creation for doctors (reduces typing errors, improves conversion to completed RX)
+- Share API on generated code screen enables doctors to instantly send RX codes via SMS/WhatsApp → patient engagement & pharmacy revenue capture
+
+## Known Notes
+- All AI chat responses are MOCKED (user's explicit choice). Real Gemini backend is wired and will activate when `EXPO_PUBLIC_NODE_API_URL` is provided.
+- Authentication uses MOCKED JWT — when real backend is connected, `api.login` will POST to `/api/login` and expect `{ id, name, tc, role, email, token }` response.
+- Expo web `"shadow*" deprecated` warnings are cosmetic only (iOS/Android render correctly).

@@ -11,10 +11,7 @@ import {
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../src/context/AuthContext";
-import {
-  mockGetPatientPrescriptions,
-  Prescription,
-} from "../src/api/mockApi";
+import { api, Prescription } from "../src/api/client";
 
 export default function PatientScreen() {
   const router = useRouter();
@@ -25,7 +22,7 @@ export default function PatientScreen() {
 
   const load = useCallback(async () => {
     if (!user) return;
-    const data = await mockGetPatientPrescriptions(user.tc);
+    const data = await api.getPatientPrescriptions(user.tc);
     setItems(data);
   }, [user]);
 

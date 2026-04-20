@@ -18,6 +18,8 @@ export default function RootLayout() {
         >
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="doctor" options={{ title: "Doktor Paneli" }} />
+          <Stack.Screen name="doctor-create" options={{ title: "Reçete Oluştur" }} />
+          <Stack.Screen name="doctor-generated" options={{ title: "Reçete Kodu" }} />
           <Stack.Screen name="patient" options={{ title: "Hasta Paneli" }} />
           <Stack.Screen name="pharmacy" options={{ title: "Eczane Satış" }} />
           <Stack.Screen name="ai-chat" options={{ title: "Sağlık Asistanı" }} />
